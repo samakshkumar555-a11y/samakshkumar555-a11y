@@ -83,8 +83,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
+        sans: ["Inter", "var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["Playfair Display", "var(--font-serif)", "Georgia", "serif"],
         mono: ["var(--font-mono)"],
       },
       keyframes: {
