@@ -196,6 +196,12 @@ export default function ProductShowcase() {
                   </div>
                 </div>
                 
+                <div className="mb-4">
+                  <Badge variant="secondary" className="text-xs">
+                    Net Wt: 150g
+                  </Badge>
+                </div>
+                
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-bold text-primary">
