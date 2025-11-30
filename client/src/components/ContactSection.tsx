@@ -69,7 +69,7 @@ export default function ContactSection() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground mb-1">Phone</h4>
-                    <p className="text-muted-foreground text-sm">+91 98765 43210</p>
+                    <p className="text-muted-foreground text-sm">+91 94257 12037</p>
                   </div>
                 </div>
                 
@@ -78,8 +78,8 @@ export default function ContactSection() {
                     <Mail className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground mb-1">Email</h4>
-                    <p className="text-muted-foreground text-sm">hello@paramparabites.com</p>
+                    <h4 className="font-semibold text-foreground mb-1">Contact Person</h4>
+                    <p className="text-muted-foreground text-sm">Samaksh Kumar</p>
                   </div>
                 </div>
                 
@@ -89,7 +89,7 @@ export default function ContactSection() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground mb-1">Location</h4>
-                    <p className="text-muted-foreground text-sm">Bihar, India</p>
+                    <p className="text-muted-foreground text-sm">Rajul City, Bilhari, Jabalpur, Madhya Pradesh</p>
                   </div>
                 </div>
                 
@@ -99,7 +99,7 @@ export default function ContactSection() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground mb-1">Business Hours</h4>
-                    <p className="text-muted-foreground text-sm">Mon - Sat: 9:00 AM - 7:00 PM</p>
+                    <p className="text-muted-foreground text-sm">Open all days of the week</p>
                   </div>
                 </div>
               </CardContent>
