@@ -4,10 +4,23 @@ import AboutSection from "@/components/AboutSection";
 import ProductShowcase from "@/components/ProductShowcase";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import { MapPin } from "lucide-react";
+
+function TopBanner() {
+  return (
+    <div className="bg-primary text-primary-foreground py-2 px-4 text-center" data-testid="banner-location">
+      <div className="flex items-center justify-center gap-2 text-sm font-medium">
+        <MapPin className="w-4 h-4" />
+        <span>Currently available in Jabalpur</span>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
     <div className="min-h-screen">
+      <TopBanner />
       <Navbar />
       <main>
         <HeroSection />
