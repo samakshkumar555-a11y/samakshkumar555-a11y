@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Send, User } from "lucide-react";
 
 export default function ContactSection() {
   const { toast } = useToast();
@@ -78,8 +78,8 @@ export default function ContactSection() {
                     <Mail className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground mb-1">Contact Person</h4>
-                    <p className="text-muted-foreground text-sm">Samaksh Kumar</p>
+                    <h4 className="font-semibold text-foreground mb-1">Email</h4>
+                    <p className="text-muted-foreground text-sm">samakshkumar555@gmail.com</p>
                   </div>
                 </div>
                 
