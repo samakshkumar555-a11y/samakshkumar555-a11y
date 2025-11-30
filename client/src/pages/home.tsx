@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ProductShowcase from "@/components/ProductShowcase";
+import ReviewsSection from "@/components/ReviewsSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import { MapPin } from "lucide-react";
@@ -26,6 +27,7 @@ export default function Home() {
         <HeroSection />
         <AboutSection />
         <ProductShowcase />
+        <ReviewsSection />
         <ContactSection />
       </main>
       <Footer />
