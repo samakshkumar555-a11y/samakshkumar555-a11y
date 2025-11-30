@@ -4,6 +4,7 @@ import AboutSection from "@/components/AboutSection";
 import ProductShowcase from "@/components/ProductShowcase";
 import ReviewsSection from "@/components/ReviewsSection";
 import ContactSection from "@/components/ContactSection";
+import OrderUpdatesSection from "@/components/OrderUpdatesSection";
 import Footer from "@/components/Footer";
 import { MapPin } from "lucide-react";
 
@@ -28,6 +29,7 @@ export default function Home() {
         <AboutSection />
         <ProductShowcase />
         <ReviewsSection />
+        <OrderUpdatesSection />
         <ContactSection />
       </main>
       <Footer />
