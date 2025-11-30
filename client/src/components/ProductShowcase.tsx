@@ -105,17 +105,39 @@ export default function ProductShowcase() {
   const handleConfirmPayment = async () => {
     setIsSubmitting(true);
     
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    toast({
-      title: "Order Placed Successfully!",
-      description: `Your order for ${selectedProduct?.name} has been received. We'll contact you to confirm delivery.`,
-    });
-    
-    setOrderForm({ name: "", phone: "", address: "", quantity: "1" });
-    setIsOrderDialogOpen(false);
-    setOrderStep("details");
-    setIsSubmitting(false);
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: orderForm.name,
+          phone: orderForm.phone,
+          address: orderForm.address,
+          quantity: orderForm.quantity,
+          productName: selectedProduct?.name,
+          totalAmount: totalAmount
+        })
+      });
+
+      if (!response.ok) throw new Error("Failed to place order");
+
+      toast({
+        title: "Order Placed Successfully!",
+        description: `Your order for ${selectedProduct?.name} has been received. SMS notification sent to seller and you.`,
+      });
+      
+      setOrderForm({ name: "", phone: "", address: "", quantity: "1" });
+      setIsOrderDialogOpen(false);
+      setOrderStep("details");
+    } catch (error) {
+      toast({
+        title: "Order Error",
+        description: "Failed to place order. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
