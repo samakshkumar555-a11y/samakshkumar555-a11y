@@ -11,6 +11,7 @@ import { ShoppingBag, Copy, Check, ArrowRight, ArrowLeft } from "lucide-react";
 import classicThekua from "@assets/Gemini_Generated_Image_g1l7fyg1l7fyg1l7_1764478740139.png";
 import nuttyThekua from "@assets/Gemini_Generated_Image_ktrmiqktrmiqktrm_1764478751547.png";
 import coconutThekua from "@assets/Gemini_Generated_Image_r8g7q5r8g7q5r8g7_1764478760237.png";
+import paymentQRCode from "@assets/payment qr code_1764479968108.jpg";
 
 const UPI_ID = "samakshkumar555@oksbi";
 
@@ -350,7 +351,16 @@ export default function ProductShowcase() {
                   </div>
                   
                   <div className="border-t border-primary/20 pt-3">
-                    <p className="text-sm text-muted-foreground mb-2 text-center">Pay using UPI</p>
+                    <p className="text-sm text-muted-foreground mb-2 text-center">Scan QR to Pay</p>
+                    <div className="flex justify-center mb-3">
+                      <img 
+                        src={paymentQRCode} 
+                        alt="Payment QR Code"
+                        className="w-40 h-40 rounded-md border bg-white p-1"
+                        data-testid="img-payment-qr"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground text-center mb-2">Or pay using UPI ID</p>
                     <div className="flex items-center justify-between gap-2 bg-background p-3 rounded-md border">
                       <code className="text-sm font-medium text-foreground" data-testid="text-upi-id">
                         {UPI_ID}
@@ -380,7 +390,7 @@ export default function ProductShowcase() {
 
                 <div className="bg-muted/50 p-3 rounded-md">
                   <p className="text-xs text-muted-foreground text-center">
-                    Open any UPI app (GPay, PhonePe, Paytm) and pay to the above UPI ID. 
+                    Scan the QR code or copy the UPI ID to pay using any UPI app (GPay, PhonePe, Paytm). 
                     Click "I've Paid" after completing payment.
                   </p>
                 </div>
