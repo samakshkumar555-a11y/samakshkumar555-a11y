@@ -7,10 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, Copy, Check, ArrowRight, ArrowLeft } from "lucide-react";
 import classicThekua from "@assets/Gemini_Generated_Image_g1l7fyg1l7fyg1l7_1764478740139.png";
 import nuttyThekua from "@assets/Gemini_Generated_Image_ktrmiqktrmiqktrm_1764478751547.png";
 import coconutThekua from "@assets/Gemini_Generated_Image_r8g7q5r8g7q5r8g7_1764478760237.png";
+
+const UPI_ID = "samakshkumar555@oksbi";
 
 interface Product {
   id: number;
@@ -60,6 +62,8 @@ export default function ProductShowcase() {
   const { toast } = useToast();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
+  const [orderStep, setOrderStep] = useState<"details" | "payment">("details");
+  const [copied, setCopied] = useState(false);
   const [orderForm, setOrderForm] = useState({
     name: "",
     phone: "",
@@ -70,23 +74,46 @@ export default function ProductShowcase() {
 
   const handleOrderClick = (product: Product) => {
     setSelectedProduct(product);
+    setOrderStep("details");
     setIsOrderDialogOpen(true);
   };
 
-  const handleOrderSubmit = async (e: React.FormEvent) => {
+  const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
+    setOrderStep("payment");
+  };
+
+  const handleCopyUPI = async () => {
+    try {
+      await navigator.clipboard.writeText(UPI_ID);
+      setCopied(true);
+      toast({
+        title: "UPI ID Copied!",
+        description: "Paste it in your UPI app to make payment.",
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      toast({
+        title: "Copy failed",
+        description: "Please copy the UPI ID manually.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleConfirmPayment = async () => {
     setIsSubmitting(true);
     
-    // TODO: Replace with actual order submission to backend
     await new Promise(resolve => setTimeout(resolve, 1000));
     
     toast({
       title: "Order Placed Successfully!",
-      description: `Your order for ${selectedProduct?.name} has been received. We'll contact you shortly.`,
+      description: `Your order for ${selectedProduct?.name} has been received. We'll contact you to confirm delivery.`,
     });
     
     setOrderForm({ name: "", phone: "", address: "", quantity: "1" });
     setIsOrderDialogOpen(false);
+    setOrderStep("details");
     setIsSubmitting(false);
   };
 
@@ -94,6 +121,15 @@ export default function ProductShowcase() {
     const { name, value } = e.target;
     setOrderForm(prev => ({ ...prev, [name]: value }));
   };
+
+  const handleDialogClose = (open: boolean) => {
+    if (!open) {
+      setOrderStep("details");
+    }
+    setIsOrderDialogOpen(open);
+  };
+
+  const totalAmount = (selectedProduct?.offerPrice || 0) * parseInt(orderForm.quantity || "1");
 
   return (
     <section 
@@ -119,10 +155,10 @@ export default function ProductShowcase() {
           {products.map((product) => (
             <Card 
               key={product.id}
-              className="group overflow-hidden border-card-border hover-elevate transition-all duration-300"
+              className="group overflow-visible border-card-border hover-elevate transition-all duration-300"
               data-testid={`card-product-${product.id}`}
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+              <div className="relative aspect-[4/5] overflow-hidden bg-muted rounded-t-md">
                 <img 
                   src={product.image} 
                   alt={product.name}
@@ -183,102 +219,194 @@ export default function ProductShowcase() {
         </div>
       </div>
 
-      <Dialog open={isOrderDialogOpen} onOpenChange={setIsOrderDialogOpen}>
+      <Dialog open={isOrderDialogOpen} onOpenChange={handleDialogClose}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-xl">
-              Order {selectedProduct?.name}
-            </DialogTitle>
-            <DialogDescription>
-              Fill in your details and we'll contact you to confirm your order.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <form onSubmit={handleOrderSubmit} className="space-y-4 mt-4">
-            <div className="flex items-center gap-4 p-3 bg-muted rounded-md">
-              <img 
-                src={selectedProduct?.image} 
-                alt={selectedProduct?.name}
-                className="w-16 h-16 object-cover rounded-md"
-              />
-              <div>
-                <p className="font-semibold text-foreground">{selectedProduct?.name}</p>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-primary font-bold">₹{selectedProduct?.offerPrice}</span>
-                  <span className="text-xs text-muted-foreground line-through">₹{selectedProduct?.originalPrice}</span>
+          {orderStep === "details" ? (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-xl">
+                  Order {selectedProduct?.name}
+                </DialogTitle>
+                <DialogDescription>
+                  Fill in your details to proceed with payment.
+                </DialogDescription>
+              </DialogHeader>
+              
+              <form onSubmit={handleProceedToPayment} className="space-y-4 mt-4">
+                <div className="flex items-center gap-4 p-3 bg-muted rounded-md">
+                  <img 
+                    src={selectedProduct?.image} 
+                    alt={selectedProduct?.name}
+                    className="w-16 h-16 object-cover rounded-md"
+                  />
+                  <div>
+                    <p className="font-semibold text-foreground">{selectedProduct?.name}</p>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-primary font-bold">₹{selectedProduct?.offerPrice}</span>
+                      <span className="text-xs text-muted-foreground line-through">₹{selectedProduct?.originalPrice}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="order-name">Full Name</Label>
+                  <Input 
+                    id="order-name"
+                    name="name"
+                    placeholder="Your name"
+                    value={orderForm.name}
+                    onChange={handleFormChange}
+                    required
+                    data-testid="input-order-name"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="order-phone">Phone Number</Label>
+                  <Input 
+                    id="order-phone"
+                    name="phone"
+                    type="tel"
+                    placeholder="+91 XXXXX XXXXX"
+                    value={orderForm.phone}
+                    onChange={handleFormChange}
+                    required
+                    data-testid="input-order-phone"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="order-quantity">Quantity</Label>
+                  <Input 
+                    id="order-quantity"
+                    name="quantity"
+                    type="number"
+                    min="1"
+                    value={orderForm.quantity}
+                    onChange={handleFormChange}
+                    required
+                    data-testid="input-order-quantity"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="order-address">Delivery Address</Label>
+                  <Textarea 
+                    id="order-address"
+                    name="address"
+                    placeholder="Your complete delivery address"
+                    value={orderForm.address}
+                    onChange={handleFormChange}
+                    required
+                    className="resize-none"
+                    rows={3}
+                    data-testid="input-order-address"
+                  />
+                </div>
+                
+                <div className="flex justify-between items-center pt-2">
+                  <p className="text-sm text-muted-foreground">
+                    Total: <span className="font-bold text-foreground">₹{totalAmount}</span>
+                  </p>
+                  <Button 
+                    type="submit"
+                    className="gap-2"
+                    data-testid="button-proceed-payment"
+                  >
+                    Proceed to Pay
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </form>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-xl">
+                  Complete Payment
+                </DialogTitle>
+                <DialogDescription>
+                  Pay via UPI to confirm your order.
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="space-y-4 mt-4">
+                <div className="flex items-center gap-4 p-3 bg-muted rounded-md">
+                  <img 
+                    src={selectedProduct?.image} 
+                    alt={selectedProduct?.name}
+                    className="w-16 h-16 object-cover rounded-md"
+                  />
+                  <div>
+                    <p className="font-semibold text-foreground">{selectedProduct?.name}</p>
+                    <p className="text-sm text-muted-foreground">Qty: {orderForm.quantity}</p>
+                  </div>
+                </div>
+
+                <div className="p-4 border border-primary/30 bg-primary/5 rounded-md space-y-3">
+                  <div className="text-center">
+                    <p className="text-sm text-muted-foreground mb-1">Amount to Pay</p>
+                    <p className="text-3xl font-bold text-primary">₹{totalAmount}</p>
+                  </div>
+                  
+                  <div className="border-t border-primary/20 pt-3">
+                    <p className="text-sm text-muted-foreground mb-2 text-center">Pay using UPI</p>
+                    <div className="flex items-center justify-between gap-2 bg-background p-3 rounded-md border">
+                      <code className="text-sm font-medium text-foreground" data-testid="text-upi-id">
+                        {UPI_ID}
+                      </code>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={handleCopyUPI}
+                        className="gap-1"
+                        data-testid="button-copy-upi"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="w-3 h-3" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            Copy
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-muted/50 p-3 rounded-md">
+                  <p className="text-xs text-muted-foreground text-center">
+                    Open any UPI app (GPay, PhonePe, Paytm) and pay to the above UPI ID. 
+                    Click "I've Paid" after completing payment.
+                  </p>
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <Button 
+                    variant="outline"
+                    onClick={() => setOrderStep("details")}
+                    className="gap-2"
+                    data-testid="button-back"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    Back
+                  </Button>
+                  <Button 
+                    onClick={handleConfirmPayment}
+                    disabled={isSubmitting}
+                    className="flex-1"
+                    data-testid="button-confirm-payment"
+                  >
+                    {isSubmitting ? "Confirming..." : "I've Paid"}
+                  </Button>
                 </div>
               </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="order-name">Full Name</Label>
-              <Input 
-                id="order-name"
-                name="name"
-                placeholder="Your name"
-                value={orderForm.name}
-                onChange={handleFormChange}
-                required
-                data-testid="input-order-name"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="order-phone">Phone Number</Label>
-              <Input 
-                id="order-phone"
-                name="phone"
-                type="tel"
-                placeholder="+91 XXXXX XXXXX"
-                value={orderForm.phone}
-                onChange={handleFormChange}
-                required
-                data-testid="input-order-phone"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="order-quantity">Quantity</Label>
-              <Input 
-                id="order-quantity"
-                name="quantity"
-                type="number"
-                min="1"
-                value={orderForm.quantity}
-                onChange={handleFormChange}
-                required
-                data-testid="input-order-quantity"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="order-address">Delivery Address</Label>
-              <Textarea 
-                id="order-address"
-                name="address"
-                placeholder="Your complete delivery address"
-                value={orderForm.address}
-                onChange={handleFormChange}
-                required
-                className="resize-none"
-                rows={3}
-                data-testid="input-order-address"
-              />
-            </div>
-            
-            <div className="flex justify-between items-center pt-2">
-              <p className="text-sm text-muted-foreground">
-                Total: <span className="font-bold text-foreground">₹{(selectedProduct?.offerPrice || 0) * parseInt(orderForm.quantity || "1")}</span>
-              </p>
-              <Button 
-                type="submit" 
-                disabled={isSubmitting}
-                data-testid="button-place-order"
-              >
-                {isSubmitting ? "Placing Order..." : "Place Order"}
-              </Button>
-            </div>
-          </form>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </section>
